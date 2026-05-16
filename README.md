@@ -258,7 +258,6 @@ Esses resultados demonstram a viabilidade inicial da **Clyvo Station** como mód
 - O potenciômetro simula o nível de água.
 - O botão simula a confirmação da dose pelo tutor.
 - O projeto não realiza diagnóstico veterinário.
-- O projeto não utiliza inteligência artificial.
 
 ---
 
