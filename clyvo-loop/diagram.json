@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "author": "Grupo Clyvo Loop",
+  "editor": "wokwi",
+  "parts": [
+    { "type": "wokwi-esp32-devkit-v1", "id": "esp", "top": 0, "left": -75, "attrs": {} },
+    { "type": "wokwi-dht22", "id": "dht1", "top": -105, "left": 115, "attrs": { "temperature": "24", "humidity": "55" } },
+    { "type": "wokwi-potentiometer", "id": "pot1", "top": 45, "left": 140, "attrs": { "value": "2800" } },
+    { "type": "wokwi-pushbutton", "id": "btn1", "top": 165, "left": 140, "attrs": { "color": "green", "label": "Dose" } },
+    { "type": "wokwi-led", "id": "led1", "top": -60, "left": -205, "attrs": { "color": "red", "label": "Alerta" } },
+    { "type": "wokwi-resistor", "id": "r1", "top": -8, "left": -198, "attrs": { "value": "220" } },
+    { "type": "wokwi-buzzer", "id": "bz1", "top": 105, "left": -215, "attrs": { "volume": "0.2" } }
+  ],
+  "connections": [
+    [ "esp:TX0", "$serialMonitor:RX", "", [] ],
+    [ "esp:RX0", "$serialMonitor:TX", "", [] ],
+
+    [ "esp:3V3", "dht1:VCC", "red", [] ],
+    [ "esp:GND.1", "dht1:GND", "black", [] ],
+    [ "esp:D15", "dht1:SDA", "green", [] ],
+
+    [ "esp:3V3", "pot1:VCC", "red", [] ],
+    [ "esp:GND.1", "pot1:GND", "black", [] ],
+    [ "esp:D34", "pot1:SIG", "blue", [] ],
+
+    [ "esp:D13", "btn1:1.l", "green", [] ],
+    [ "esp:GND.1", "btn1:2.l", "black", [] ],
+
+    [ "esp:D2", "r1:1", "green", [] ],
+    [ "r1:2", "led1:A", "green", [] ],
+    [ "led1:C", "esp:GND.1", "black", [] ],
+
+    [ "esp:D27", "bz1:1", "orange", [] ],
+    [ "bz1:2", "esp:GND.1", "black", [] ]
+  ],
+  "dependencies": {}
+}

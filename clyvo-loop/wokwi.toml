@@ -1,0 +1,10 @@
+[wokwi]
+version = 1
+elf = "../.pio/build/clyvo-loop/firmware.elf"
+firmware = "../.pio/build/clyvo-loop/firmware.bin"
+
+# Dashboard HTTP local do ESP32 simulado.
+# Se a porta 8080 estiver ocupada, troque para 8181, 9090 etc.
+[[net.forward]]
+from = "localhost:8181"
+to = "target:80"
