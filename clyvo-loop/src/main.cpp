@@ -1,46 +1,14 @@
-/***********************************************************************************
- * Projeto: Clyvo Loop - Clyvo Station                                             *
- * Autor: Grupo Clyvo Loop                                                         *
- * Disciplina: Disruptive Architectures: IoT, IoB & Generative IA                  *
- *                                                                                 *
- * Protótipo IoT simples com ESP32, sensores simulados no Wokwi, dashboard HTTP    *
- * local e envio de dados ao ThingSpeak.                                            *
- *                                                                                 *
- * A Clyvo Station monitora:                                                       *
- * - nível de água do pote do pet;                                                 *
- * - temperatura do ambiente;                                                      *
- * - umidade do ambiente;                                                          *
- * - status da medicação, confirmado por botão físico.                             *
- ***********************************************************************************/
-
 #include <WiFi.h>
 #include <WebServer.h>
 #include <DHT.h>
 #include <ThingSpeak.h>
 
-/***********************************************************************************
- * Configurações de Wi-Fi                                                           *
- ***********************************************************************************/
-
 const char* SECRET_SSID = "Wokwi-GUEST";
 const char* SECRET_PW = "";
 
-/***********************************************************************************
- * Configurações do ThingSpeak                                                       *
- ***********************************************************************************/
-
-// Crie 1 Channel no ThingSpeak com 4 Fields:
-// Field 1: Water Level
-// Field 2: Temperature
-// Field 3: Humidity
-// Field 4: Medication Status
 WiFiClient client;
-unsigned long channelID = 3382356;                    // Coloque aqui seu Channel ID
-const char* writeAPIKey = "IUXGGV2HX21PEFKL";  // Coloque aqui sua Write API Key
-
-/***********************************************************************************
- * Configurações dos sensores e atuadores                                            *
- ***********************************************************************************/
+unsigned long channelID = 3382356;                  
+const char* writeAPIKey = "J9R46PMG47V1F5WE";  
 
 #define DHTPIN 15
 #define DHTTYPE DHT22
@@ -51,10 +19,6 @@ const char* writeAPIKey = "IUXGGV2HX21PEFKL";  // Coloque aqui sua Write API Key
 
 DHT dht(DHTPIN, DHTTYPE);
 WebServer server(80);
-
-/***********************************************************************************
- * Variáveis globais                                                                 *
- ***********************************************************************************/
 
 float temperatura = 0.0;
 float umidade = 0.0;
@@ -81,9 +45,6 @@ const unsigned long intervaloBuzzerMicros = 416;
 const int limiteAguaBaixa = 30;
 const float limiteTemperaturaAlta = 30.0;
 
-/***********************************************************************************
- * Funções de conexão                                                                *
- ***********************************************************************************/
 
 void conectarWiFi() {
   if (WiFi.status() == WL_CONNECTED) {
@@ -115,9 +76,6 @@ void conectarWiFi() {
   Serial.println("================================");
 }
 
-/***********************************************************************************
- * Funções de leitura dos sensores                                                   *
- ***********************************************************************************/
 
 void atualizarSensores() {
   int leituraAnalogica = analogRead(WATER_PIN);
@@ -149,10 +107,6 @@ String readWaterLevel() {
   atualizarSensores();
   return String(nivelAgua);
 }
-
-/***********************************************************************************
- * Funções de medicação                                                              *
- ***********************************************************************************/
 
 void iniciarLembreteMedicamento() {
   dosePendente = true;
@@ -221,9 +175,6 @@ int medicationCode() {
   return 0;
 }
 
-/***********************************************************************************
- * Alertas e atuadores                                                               *
- ***********************************************************************************/
 
 String readAlertStatus() {
   if (dosePendente) return "Medicamento pendente: confirme pelo botao fisico.";
@@ -263,10 +214,6 @@ void atualizarBuzzer() {
     digitalWrite(BUZZER_PIN, estadoBuzzer ? HIGH : LOW);
   }
 }
-
-/***********************************************************************************
- * Página HTML                                                                       *
- ***********************************************************************************/
 
 const char index_html[] PROGMEM = R"rawliteral(
 <!DOCTYPE HTML>
@@ -315,9 +262,6 @@ setInterval(function () { updateValue("/alert", "alert"); }, 5000);
 </html>
 )rawliteral";
 
-/***********************************************************************************
- * Servidor web                                                                      *
- ***********************************************************************************/
 
 void handleRoot() {
   String html = index_html;
@@ -335,10 +279,6 @@ void handleHumidity() { server.send(200, "text/plain; charset=UTF-8", readDHTHum
 void handleMedication() { server.send(200, "text/plain; charset=UTF-8", readMedicationStatus()); }
 void handleAlert() { server.send(200, "text/plain; charset=UTF-8", readAlertStatus()); }
 
-/***********************************************************************************
- * Impressao organizada no Serial Monitor                                            *
- ***********************************************************************************/
-
 void imprimirResumoSerial() {
   Serial.println("--------------------------------");
   Serial.print("Nivel de agua: ");
@@ -355,17 +295,13 @@ void imprimirResumoSerial() {
   Serial.println("--------------------------------");
 }
 
-/***********************************************************************************
- * Envio ao ThingSpeak                                                               *
- ***********************************************************************************/
-
 void sendThingSpeak() {
   if (WiFi.status() != WL_CONNECTED) {
     Serial.println("Wi-Fi desconectado. Dados nao enviados ao ThingSpeak.");
     return;
   }
 
-  if (channelID == 0 || String(writeAPIKey) == "" || String(writeAPIKey) == "SUA_WRITE_API_KEY") {
+  if (channelID == 0 || String(writeAPIKey) == "" || String(writeAPIKey) == "") {
     Serial.println("[ThingSpeak] Nao configurado: informe o Channel ID e a Write API Key.");
     return;
   }
@@ -385,9 +321,6 @@ void sendThingSpeak() {
   }
 }
 
-/***********************************************************************************
- * Setup e loop                                                                      *
- ***********************************************************************************/
 
 void setup() {
   Serial.begin(115200);
